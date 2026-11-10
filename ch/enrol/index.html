@@ -196,7 +196,7 @@
                     <span class="enrol-program-brand-text"><span class="enrol-program-name">vantage</span> <span class="enrol-program-tag">MASTERCLASS</span></span>
                   </span>
                   <span class="enrol-program-title">科目小班</span>
-                  <span class="enrol-program-desc">Unit 1&amp;2 与 Unit 3&amp;4 · 线上 · 2 小时 · 2027 第一学期 · $50/周</span>
+                  <span class="enrol-program-desc">Unit 1&amp;2 与 Unit 3&amp;4 · 线上 · 2 小时 · 2027 第一学期 · $60/周 · 现在报名锁定提前价 $50/周</span>
                 </span>
               </label>
               <label class="enrol-program">
@@ -281,8 +281,8 @@
               <div class="enrol-masterclass-block" style="border-top:0;margin-top:8px;padding-top:0;">
                 <p class="enrol-q">Masterclass · Unit 1&amp;2 与 Unit 3&amp;4 · 2 小时 · 2027 第一学期</p>
                 <aside class="enrol-earlybird" role="note">
-                  <p class="enrol-earlybird-title">每周 $50 · 提前报名价 10 周 $450</p>
-                  <p class="enrol-earlybird-text">Physics、Chemistry、Maths Methods、Specialist Maths 与 Literature。按 Unit 1&amp;2 与 Unit 3&amp;4 分班。每班限额 10 人。含学习门户（模拟卷、录播 Masterclass、课堂资料）、私人导师答疑，以及全天候聊天学习支持。若您的孩子在第一周后觉得班级不合适，可<strong>全额退款</strong>。</p>
+                  <p class="enrol-earlybird-title">每周 $60 · 现在报名锁定提前价每周 $50</p>
+                  <p class="enrol-earlybird-text">现在报名即可锁定 2027 年第1学期每周 <strong>$50</strong>。<strong>暂无需付款</strong>。Physics、Chemistry、Maths Methods、Specialist Maths 与 Literature。按 Unit 1&amp;2 与 Unit 3&amp;4 分班。每班限额 10 人。含学习门户（模拟卷、录播 Masterclass、课堂资料）、私人导师答疑，以及全天候聊天学习支持。若您的孩子在第一周后觉得班级不合适，可<strong>全额退款</strong>。</p>
                 </aside>
                 <p class="enrol-q">单元分段</p>
                 <p class="enrol-hint">Masterclass 按 QCE 单元分段组织，而非年级。</p>
@@ -300,7 +300,7 @@
                   <label class="enrol-chip"><input type="checkbox" name="masterclass_interest[]" value="Literature"><span>Literature</span></label>
                 </div>
                 <input type="hidden" name="masterclass_early_bird" id="enrolMcEarlyBird" value="">
-                <input type="hidden" name="masterclass_early_bird_rate" value="$450 for 10 weeks (weekly $50)">
+                <input type="hidden" name="masterclass_early_bird_rate" value="Early bird $50/week locked in for Term 1 2027 · no payment required now">
               </div>
             </div>
 
@@ -517,7 +517,7 @@
           <div class="fit-guarantee-copy">
             <p class="fit-guarantee-eyebrow">零风险匹配承诺</p>
             <h3 id="fit-guarantee-title-enrol">Vantage First-Session Fit Guarantee</h3>
-            <p>每位学生先以标准持续辅导费率进行 60 分钟诊断与策略课。若第一节课后觉得导师不合适，请告知我们——我们将为您重新匹配新导师，并把该节课费用抵扣到新开始，或全额退还首节课发票。</p>
+            <p>每位学生先以标准持续辅导费率进行 60 分钟诊断与策略课。若第一节课后觉得导师不合适，请告知我们 -我们将为您重新匹配新导师，并把该节课费用抵扣到新开始，或全额退还首节课发票。</p>
           </div>
         </div>
         <span class="fit-guarantee-pill">无长期锁定合同</span>
@@ -527,7 +527,7 @@
     <div class="enrol-success" id="enrolSuccess" hidden>
       <div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div>
       <h3>已收到报名</h3>
-      <p>谢谢——我们将为您匹配并在 24 小时内回复。</p>
+      <p>谢谢 -我们将为您匹配并在 24 小时内回复。</p>
       <a href="https://calendly.com/hello-vantagetutoring/10min" target="_blank" rel="noopener" class="btn btn-primary">或立即预约免费咨询</a>
     </div>
 
@@ -701,7 +701,7 @@
     setTimeout(function(){ el.classList.remove('is-popping'); }, 420);
   }
 
-  /* Touch browsers can leave :hover/:focus-within stuck after tap — clear focus so colour follows checked only */
+  /* Touch browsers can leave :hover/:focus-within stuck after tap - clear focus so colour follows checked only */
   function releaseTouchSelectFocus(){
     try{
       if(!window.matchMedia('(hover: none), (pointer: coarse)').matches) return;
@@ -1181,7 +1181,7 @@
     var earlyField = document.getElementById('enrolMcEarlyBird');
     var enquiry = form.querySelector('input[name="enquiry_type"]');
     var subjectField = form.querySelector('input[name="_subject"]');
-    if(earlyField) earlyField.value = mcChecked ? 'Yes: Early bird $450 for 10-week Term 1 (weekly $50)' : '';
+    if(earlyField) earlyField.value = mcChecked ? 'Yes: Early bird $50/week locked in for Term 1 2027 (no payment required now)' : '';
     if(enquiry){
       if(oneToOne && mcChecked) enquiry.value = 'Tutoring + Masterclass interest';
       else if(mcChecked) enquiry.value = 'Masterclass interest';
