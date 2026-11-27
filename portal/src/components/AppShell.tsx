@@ -61,10 +61,6 @@ export function AppShell({
                 </Link>
               )}
               {canPreview && <StudentPreviewControls />}
-              <span className="topbar-identity">
-                <span className="topbar-name">{profile.full_name || profile.email}</span>
-                <span className="topbar-role">{profile.role}</span>
-              </span>
               <form action="/auth/signout" method="post">
                 <button type="submit" className="btn btn-ghost btn-shell-action">
                   Sign out
@@ -72,10 +68,6 @@ export function AppShell({
               </form>
             </nav>
             <div className="topbar-mobile-actions">
-              <span className="topbar-identity">
-                <span className="topbar-name">{profile.full_name || profile.email}</span>
-                <span className="topbar-role">{profile.role}</span>
-              </span>
               {canPreview && <StudentPreviewControls />}
               <form action="/auth/signout" method="post">
                 <button type="submit" className="btn btn-ghost btn-shell-action">
@@ -86,6 +78,14 @@ export function AppShell({
           </header>
 
           <StudentPreviewBanner />
+
+          {!workspace && (
+            <p className="role-chip">
+              {profile.full_name || profile.email}
+              <span aria-hidden="true">·</span>
+              <span style={{ textTransform: "capitalize" }}>{profile.role}</span>
+            </p>
+          )}
 
           <div className="app-main">{children}</div>
 

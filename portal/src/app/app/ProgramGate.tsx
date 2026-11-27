@@ -3,11 +3,11 @@ import { marketingEnrolUrl, type EnrolProgram } from "@/lib/enrol-links";
 
 const GATE_META: Record<
   EnrolProgram,
-  { icon: PortalIconName; tone: "navy" }
+  { icon: PortalIconName; tone: "sky" | "gold" | "violet" | "coral" }
 > = {
-  private: { icon: "private", tone: "navy" },
-  masterclass: { icon: "masterclass", tone: "navy" },
-  ucat: { icon: "ucat", tone: "navy" },
+  private: { icon: "private", tone: "sky" },
+  masterclass: { icon: "masterclass", tone: "gold" },
+  ucat: { icon: "ucat", tone: "violet" },
 };
 
 export function ProgramGate({

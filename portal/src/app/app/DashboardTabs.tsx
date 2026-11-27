@@ -92,7 +92,7 @@ function ResourceLibrary({
  return (
  <div className="resource-card-grid">
  {sorted.map((c) => {
- const accent = SUBJECT_ACCENT[c.subject.toLowerCase()] || "#14284c";
+ const accent = SUBJECT_ACCENT[c.subject.toLowerCase()] || "var(--gold)";
  const locked = !staff && !enrolled.has(c.subject.toLowerCase());
  const meta = [c.subject, c.unit_band, c.year_label].filter(Boolean).join(" · ");
  const isLibrary = (c.stream || "") === "library";
@@ -111,14 +111,14 @@ function ResourceLibrary({
  target="_blank"
  rel="noopener noreferrer"
  className="resource-card resource-card-locked"
+ style={{ borderTop: `3px solid ${accent}` }}
  >
- <span className="resource-card-icon">
+ <span className="resource-card-icon" style={{ background: accent, color: "#fff" }}>
  <PortalIcon name="lock" size={18} />
  </span>
  <span className="pill pill-locked">Locked</span>
  <h3>{c.name}</h3>
- <p className="resource-card-meta">
- <span className="resource-card-mark" style={{ background: accent }} />
+ <p className="muted" style={{ margin: 0, fontSize: "0.9rem" }}>
  {meta}
  </p>
  <span className="resource-card-cta">Enrol today</span>
@@ -132,15 +132,15 @@ function ResourceLibrary({
  href={`/app/classes/${c.id}`}
  className="resource-card"
  prefetch
+ style={{ borderTop: `3px solid ${accent}` }}
  >
  <PendingCardLabel>
- <span className="resource-card-icon">
+ <span className="resource-card-icon" style={{ background: accent, color: "#fff" }}>
  <PortalIcon name={iconName} size={18} />
  </span>
  <span className="pill">{pill}</span>
  <h3>{c.name}</h3>
- <p className="resource-card-meta">
- <span className="resource-card-mark" style={{ background: accent }} />
+ <p className="muted" style={{ margin: 0, fontSize: "0.9rem" }}>
  {meta}
  </p>
  </PendingCardLabel>
@@ -162,7 +162,7 @@ function SessionBlock({
  <div className="dash-section">
  <div className="dash-section-head">
  <h2>
- <IconWell name="session" tone="navy" size="sm" />
+ <IconWell name="session" tone="sky" size="sm" />
  Upcoming sessions
  </h2>
  <Link href="/app/calendar" className="btn btn-ghost btn-compact">
@@ -355,7 +355,7 @@ export function DashboardTabs({
  <div className="dash-section" style={{ marginTop: "1.5rem" }}>
  <div className="dash-section-head">
  <h2>
- <IconWell name="dropbox" tone="navy" size="sm" />
+ <IconWell name="dropbox" tone="mint" size="sm" />
  Assessment dropbox
  </h2>
  </div>
@@ -417,7 +417,7 @@ export function DashboardTabs({
  <div className="dash-section">
  <div className="dash-section-head">
  <h2>
- <IconWell name="book" tone="navy" size="sm" />
+ <IconWell name="book" tone="gold" size="sm" />
  Subject libraries
  </h2>
  </div>
@@ -455,7 +455,7 @@ export function DashboardTabs({
  <div className="dash-section">
  <div className="dash-section-head">
  <h2>
- <IconWell name="library" tone="navy" size="sm" />
+ <IconWell name="library" tone="violet" size="sm" />
  Library shelves
  </h2>
  </div>
@@ -485,7 +485,7 @@ export function DashboardTabs({
  <div className="dash-section">
  <div className="dash-section-head">
  <h2>
- <IconWell name="ucat" tone="navy" size="sm" />
+ <IconWell name="ucat" tone="violet" size="sm" />
  UCAT libraries
  </h2>
  </div>
