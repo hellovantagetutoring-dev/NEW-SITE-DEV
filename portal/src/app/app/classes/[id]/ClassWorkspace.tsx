@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { AdminUploadPanel } from "@/components/AdminUploadPanel";
 import { PdfPreview } from "@/components/PdfPreview";
 import {
  checkResourceAccess,
@@ -57,6 +58,7 @@ export function ClassWorkspace({
  subject,
  unitBand,
  yearLabel,
+ stream,
  subjectTier,
  sets,
  files,
@@ -66,12 +68,15 @@ export function ClassWorkspace({
  unlockStudents,
  unlockedForStudents,
  viewerRole,
+ viewerName,
+ viewerEmail,
 }: {
  classId: string;
  className: string;
  subject: string;
  unitBand: string;
  yearLabel: string;
+ stream?: string | null;
  subjectTier: string | null;
  sets: ResourceSet[];
  files: ResourceFile[];
@@ -81,13 +86,33 @@ export function ClassWorkspace({
  unlockStudents: { id: string; label: string }[];
  unlockedForStudents: Record<string, string[]>;
  viewerRole: string;
+ viewerName: string;
+ viewerEmail: string;
 }) {
  const router = useRouter();
  const [pending, startTransition] = useTransition();
  const [upsell, setUpsell] = useState<UpsellType | null>(null);
  const [unlockBusy, setUnlockBusy] = useState<string | null>(null);
+ const [showUpload, setShowUpload] = useState(false);
+ const [deleteBusy, setDeleteBusy] = useState<string | null>(null);
+ const [replaceBusy, setReplaceBusy] = useState(false);
+ const [adminMsg, setAdminMsg] = useState<{ text: string; ok: boolean } | null>(null);
  const preview = useStudentPreview();
  const previewing = preview.enabled;
+ const isAdmin = viewerRole === "admin";
+ const streamKey = (stream || "masterclass").toLowerCase();
+ const streamLabel =
+ streamKey === "library"
+ ? "Resource Library"
+ : streamKey === "private"
+ ? "Private"
+ : "Masterclass";
+ const studentPathLabel =
+ streamKey === "library"
+ ? "Home → Library"
+ : streamKey === "private"
+ ? "Home → Private"
+ : "Home → Masterclass";
 
  const sections = useMemo(() => {
  const keys = ["workbooks", "homework", "mocks"];
@@ -184,12 +209,101 @@ export function ClassWorkspace({
  if (res.ok) startTransition(() => router.refresh());
  }
 
+ async function deleteSet(setId: string, label: string) {
+ if (!confirm(`Remove “${label}” from what students see? PDFs for this set will be deleted.`)) {
+ return;
+ }
+ setAdminMsg(null);
+ setDeleteBusy(setId);
+ const res = await fetch("/api/admin/delete-set", {
+ method: "POST",
+ headers: { "Content-Type": "application/json" },
+ body: JSON.stringify({ id: setId }),
+ });
+ const data = await res.json().catch(() => ({}));
+ setDeleteBusy(null);
+ if (!res.ok) {
+ setAdminMsg({ text: data.error || "Could not remove set", ok: false });
+ return;
+ }
+ setAdminMsg({ text: data.message || "Set removed", ok: true });
+ setActiveSetId((cur) => (cur === setId ? "" : cur));
+ startTransition(() => router.refresh());
+ }
+
+ async function replaceActiveFile(fileList: FileList | null) {
+ if (!activeFile || !fileList?.[0] || !activeSet) return;
+ const file = fileList[0];
+ setReplaceBusy(true);
+ setAdminMsg(null);
+ try {
+ const prepRes = await fetch("/api/admin/replace-file", {
+ method: "POST",
+ headers: { "Content-Type": "application/json" },
+ body: JSON.stringify({
+ phase: "prepare",
+ fileId: activeFile.id,
+ setId: activeSet.id,
+ kind: activeFile.kind,
+ }),
+ });
+ const prep = await prepRes.json().catch(() => ({}));
+ if (!prepRes.ok || !prep.signedUrl) {
+ setAdminMsg({ text: prep.error || "Replace prepare failed", ok: false });
+ return;
+ }
+ const put = await fetch(prep.signedUrl, {
+ method: "PUT",
+ headers: { "Content-Type": "application/pdf", "x-upsert": "true" },
+ body: file,
+ });
+ if (!put.ok) {
+ const detail = await put.text().catch(() => "");
+ setAdminMsg({
+ text: `Storage replace failed${detail ? `: ${detail.slice(0, 160)}` : ""}`,
+ ok: false,
+ });
+ return;
+ }
+ const doneRes = await fetch("/api/admin/replace-file", {
+ method: "POST",
+ headers: { "Content-Type": "application/json" },
+ body: JSON.stringify({
+ phase: "complete",
+ fileId: activeFile.id,
+ setId: activeSet.id,
+ kind: activeFile.kind,
+ path: prep.path,
+ }),
+ });
+ const done = await doneRes.json().catch(() => ({}));
+ if (!doneRes.ok) {
+ setAdminMsg({ text: done.error || "Replace finalize failed", ok: false });
+ return;
+ }
+ setAdminMsg({ text: done.message || "File replaced", ok: true });
+ startTransition(() => router.refresh());
+ } catch (err) {
+ setAdminMsg({
+ text: err instanceof Error ? err.message : "Replace failed",
+ ok: false,
+ });
+ } finally {
+ setReplaceBusy(false);
+ }
+ }
+
  return (
  <div className="workspace">
  <aside className="workspace-side">
  <Link href="/app" className="workspace-back">
  ← Back to Dashboard
  </Link>
+ {isAdmin && showStaffTools && (
+ <Link href="/app/admin?tab=content" className="workspace-back workspace-admin-link">
+ Admin content map
+ </Link>
+ )}
 
  <div className="workspace-course">
  <h1 className="workspace-course-title">{className}</h1>
@@ -265,6 +379,7 @@ export function ClassWorkspace({
  </aside>
 
  <section className="workspace-main">
+ <div className="workspace-top">
  <nav className="crumbs" aria-label="Breadcrumb">
  <Link href="/app" className="crumb">
  Back
@@ -273,21 +388,9 @@ export function ClassWorkspace({
  ›
  </span>
  <span className="crumb">{sectionLabel || "Resources"}</span>
- {activeSet && (
- <>
- <span className="crumb-sep" aria-hidden="true">
- ›
- </span>
- <span className="crumb crumb-current">
- {activeSet.code} {activeSet.title}
- </span>
- </>
- )}
  </nav>
-
- {activeSet ? (
- <>
- <div className="workspace-toolbar">
+ <div className="workspace-top-actions">
+ {visibleKinds.some((file) => file.kind !== "workbook") && (
  <div className="tabs" role="tablist" aria-label="Resource type">
  {visibleKinds.map((file) => (
  <button
@@ -303,20 +406,10 @@ export function ClassWorkspace({
  {!file.canAccess && " 🔒"}
  </button>
  ))}
- {!visibleKinds.length && (
- <span className="muted" style={{ fontSize: "0.88rem" }}>
- No files in this set yet
- </span>
- )}
  </div>
-
- <div className="workspace-toolbar-actions">
+ )}
  {canOpenFile && activeFile && (
- <a
- className="btn btn-primary"
- href={`/api/download/${activeFile.id}`}
- style={{ padding: "0.5rem 1rem", fontSize: "0.88rem" }}
- >
+ <a className="btn btn-primary" href={`/api/download/${activeFile.id}`}>
  Download {KIND_LABELS[activeFile.kind] || activeFile.kind}
  </a>
  )}
@@ -334,6 +427,75 @@ export function ClassWorkspace({
  </div>
  </div>
 
+ {isAdmin && showStaffTools && (
+ <div className="admin-edit-banner">
+ <div>
+ <strong>Editing student view</strong>
+ <p className="muted">
+ {streamLabel} · Students open this under {studentPathLabel}
+ </p>
+ </div>
+ <div className="admin-inplace-actions">
+ <button
+ type="button"
+ className="btn btn-primary btn-compact"
+ onClick={() => setShowUpload((v) => !v)}
+ >
+ {showUpload ? "Hide upload" : "Upload here"}
+ </button>
+ {activeSet && (
+ <button
+ type="button"
+ className="btn btn-ghost btn-compact"
+ disabled={deleteBusy === activeSet.id}
+ onClick={() =>
+ deleteSet(activeSet.id, `${activeSet.code} ${activeSet.title}`)
+ }
+ >
+ {deleteBusy === activeSet.id ? "Removing…" : "Remove this set"}
+ </button>
+ )}
+ {activeFile && (
+ <label className="btn btn-ghost btn-compact admin-replace-file">
+ {replaceBusy ? "Replacing…" : "Replace this PDF"}
+ <input
+ type="file"
+ accept="application/pdf"
+ disabled={replaceBusy}
+ hidden
+ onChange={(e) => {
+ void replaceActiveFile(e.target.files);
+ e.currentTarget.value = "";
+ }}
+ />
+ </label>
+ )}
+ </div>
+ {adminMsg && (
+ <p
+ className={`admin-toast${adminMsg.ok ? "" : " admin-toast-error"}`}
+ role="status"
+ style={{ flexBasis: "100%", margin: 0 }}
+ >
+ {adminMsg.text}
+ </p>
+ )}
+ </div>
+ )}
+
+ {isAdmin && showStaffTools && showUpload && (
+ <AdminUploadPanel
+ classId={classId}
+ className={className}
+ streamLabel={streamLabel}
+ studentPathLabel={studentPathLabel}
+ compact
+ onDone={() => setShowUpload(false)}
+ />
+ )}
+
+ {activeSet ? (
+ <>
  <div className="workspace-viewer">
  {canOpenFile && activeFile ? (
  activeFile.videoUrl ? (
@@ -347,6 +509,8 @@ export function ClassWorkspace({
  <PdfPreview
  fileId={activeFile.id}
  label={KIND_LABELS[activeFile.kind] || activeFile.kind}
+ watermarkName={viewerName}
+ watermarkEmail={viewerEmail}
  />
  )
  ) : (
@@ -440,13 +604,18 @@ export function ClassWorkspace({
  <div className="workspace-viewer-card">
  <h2 className="workspace-viewer-title">No resources yet</h2>
  <p className="muted">
- Admins can upload workbooks and homework for this class from Admin.
+ This is the empty student view. Upload a set here and it appears in the sidebar for
+ enrolled students.
  </p>
- {showStaffTools && canRelease && (
+ {isAdmin && showStaffTools && !showUpload && (
  <p style={{ marginTop: "1rem" }}>
- <Link href="/app/admin" className="btn btn-ghost">
- Open Admin
- </Link>
+ <button
+ type="button"
+ className="btn btn-primary"
+ onClick={() => setShowUpload(true)}
+ >
+ Upload the first set
+ </button>
  </p>
  )}
  </div>

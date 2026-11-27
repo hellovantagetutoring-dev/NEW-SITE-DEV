@@ -645,12 +645,35 @@ button:disabled,
  0 6px 16px rgba(20, 40, 76, 0.1);
 }
 
+.workspace-top {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: center;
+ justify-content: space-between;
+ gap: 0.65rem 1rem;
+ margin-bottom: 0.85rem;
+}
+
+.workspace-top-actions {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: center;
+ gap: 0.5rem;
+ margin-left: auto;
+}
+
+.workspace-top-actions .btn-primary {
+ padding: 0.55rem 1.05rem;
+ min-height: 2.6rem;
+ font-size: 0.9rem;
+}
+
 .crumbs {
  display: flex;
  flex-wrap: wrap;
  align-items: center;
  gap: 0.4rem;
- margin-bottom: 1.1rem;
+ margin-bottom: 0;
 }
 
 .crumb {
@@ -4586,6 +4609,13 @@ a.resource-card:active {
 
 .pdf-zoom input[type="range"] {
  width: 7rem;
+}
+
+.pdf-fullscreen-btn {
+ min-height: 2.55rem;
+ padding: 0.45rem 1.05rem;
+ font-size: 0.92rem;
+ font-weight: 700;
 }
 
 .pdf-preview-stage {
